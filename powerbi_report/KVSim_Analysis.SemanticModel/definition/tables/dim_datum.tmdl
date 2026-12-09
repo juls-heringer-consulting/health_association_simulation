@@ -51,15 +51,24 @@ table dim_datum
 		sourceColumn: wochentag_name
 		sortByColumn: wochentag_nr
 
+	/// Quarter of the date as yyyyq (e.g. 20253), matching dim_quartal[quartal_key]. Used by measures that bridge quarter filters to date-based facts.
+	column quartal_key
+		dataType: int64
+		isHidden
+		lineageTag: 92663936-e587-438b-8b29-356af78921a1
+		summarizeBy: none
+		sourceColumn: quartal_key
+
 	partition dim_datum = m
 		mode: import
 		source =
 				let
 					Source = Sql.Database(ServerName, DatabaseName),
 					Data = Source{[Schema = "mart", Item = "dim_datum"]}[Data],
-					Selected = Table.SelectColumns(Data, {"datum_key", "datum", "jahr", "monat_nr", "monat_name", "wochentag_nr", "wochentag_name"}),
+					Selected = Table.SelectColumns(Data, {"datum_key", "datum", "jahr", "quartal_nr", "monat_nr", "monat_name", "wochentag_nr", "wochentag_name"}),
 					Known = Table.SelectRows(Selected, each [datum_key] <> -1),
-					Result = Known
+					WithQuarter = Table.AddColumn(Known, "quartal_key", each [jahr] * 10 + [quartal_nr], Int64.Type),
+					Result = Table.RemoveColumns(WithQuarter, {"quartal_nr"})
 				in
 					Result
 

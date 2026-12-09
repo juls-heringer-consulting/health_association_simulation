@@ -1,0 +1,131 @@
+table 'Cockpit Metric'
+	lineageTag: ee49da88-1455-4a88-a35d-19113df98f38
+
+	/// Value of the metric chosen in the 'Cockpit Metric' slicer (default: Cases), valid by Kreis (dim_region) and quarter (dim_quartal).
+	measure 'Cockpit Value' =
+			VAR _metric = SELECTEDVALUE('Cockpit Metric'[Cockpit Metric Order], 0)
+			RETURN
+			    SWITCH(
+			        _metric,
+			        0, [Cases],
+			        1, [Honorar Brutto (by Kreis)],
+			        2, [Points per Case],
+			        3, [TSS Requests (by Quarter)],
+			        4, [Avg Wait Days (by Quarter)]
+			    )
+		lineageTag: 9990da75-a5d8-4104-a8aa-5c2f424ec021
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Cockpit Metric'[Cockpit Metric Order], 0), 1, "#,0 ""€""", 4, "0.0", "#,0")
+
+	/// Cockpit Value in the latest quarter of the current filter context.
+	measure 'Cockpit Current Quarter' =
+			VAR _q = MAX('dim_quartal'[quartal_key])
+			RETURN
+			    CALCULATE([Cockpit Value], REMOVEFILTERS('dim_quartal'), 'dim_quartal'[quartal_key] = _q)
+		lineageTag: e0c7f3b8-2f87-4af7-8eb7-ba18aa598862
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Cockpit Metric'[Cockpit Metric Order], 0), 1, "#,0 ""€""", 4, "0.0", "#,0")
+
+	/// Cockpit Value in the quarter before the latest quarter of the current filter context. Blank when that quarter has no data (e.g. before 1/2025).
+	measure 'Cockpit Prior Quarter' =
+			VAR _q = MAX('dim_quartal'[quartal_key])
+			VAR _pq = IF(MOD(_q, 10) = 1, (INT(_q / 10) - 1) * 10 + 4, _q - 1)
+			RETURN
+			    CALCULATE([Cockpit Value], REMOVEFILTERS('dim_quartal'), 'dim_quartal'[quartal_key] = _pq)
+		lineageTag: 99b47b3b-906a-48db-8e26-9040005aca7d
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Cockpit Metric'[Cockpit Metric Order], 0), 1, "#,0 ""€""", 4, "0.0", "#,0")
+
+	/// Change of the latest quarter versus the prior quarter for the chosen cockpit metric.
+	measure 'Cockpit QoQ %' =
+			VAR _current = [Cockpit Current Quarter]
+			VAR _prior = [Cockpit Prior Quarter]
+			RETURN
+			    DIVIDE(_current - _prior, _prior)
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: c4018e15-d11e-49d3-9314-0b9537f4ad41
+
+	/// Unweighted average of the chosen cockpit metric over all six Kreise, ignoring any Kreis selection. Benchmark line for a single Kreis.
+	measure 'Cockpit Kreis Average' =
+			CALCULATE(
+			    AVERAGEX(VALUES('dim_region'[kreis]), [Cockpit Value]),
+			    REMOVEFILTERS('dim_region')
+			)
+		lineageTag: 5064b180-379a-4f2a-90c9-a6a7512e0c57
+
+		formatStringDefinition = SWITCH(SELECTEDVALUE('Cockpit Metric'[Cockpit Metric Order], 0), 1, "#,0 ""€""", 4, "0.0", "#,0")
+
+	/// Text naming the latest quarter in context and the prior quarter it is compared with, for card and visual titles.
+	measure 'Cockpit Period Label' =
+			VAR _q = MAX('dim_quartal'[quartal_key])
+			VAR _pq = IF(MOD(_q, 10) = 1, (INT(_q / 10) - 1) * 10 + 4, _q - 1)
+			VAR _qLabel = CALCULATE(SELECTEDVALUE('dim_quartal'[quartal_label]), REMOVEFILTERS('dim_quartal'), 'dim_quartal'[quartal_key] = _q)
+			VAR _pqLabel = CALCULATE(SELECTEDVALUE('dim_quartal'[quartal_label]), REMOVEFILTERS('dim_quartal'), 'dim_quartal'[quartal_key] = _pq)
+			RETURN
+			    IF(ISBLANK(_pqLabel), "Quarter " & _qLabel, "Quarter " & _qLabel & " vs. " & _pqLabel)
+		lineageTag: cdca0aca-e85a-4911-9e20-acc42e8108e5
+
+	/// Name of the chosen cockpit metric (default: Cases), for dynamic visual titles. Reads the label through the order column, because the label column is grouped with the hidden fields column and cannot be read on its own.
+	measure 'Cockpit Metric Title' =
+			VAR _metric = SELECTEDVALUE('Cockpit Metric'[Cockpit Metric Order], 0)
+			RETURN
+			    MAXX(
+			        FILTER(ALL('Cockpit Metric'), 'Cockpit Metric'[Cockpit Metric Order] = _metric),
+			        'Cockpit Metric'[Cockpit Metric]
+			    )
+		lineageTag: daabf953-8cd9-4172-ae69-72afe42c8e99
+
+	/// 1 when the quarter-on-quarter change of the chosen cockpit metric is favourable, -1 when unfavourable, blank without a prior quarter. For waiting days a decrease is favourable. Drives conditional colours.
+	measure 'Cockpit QoQ Signal' =
+			VAR _change = [Cockpit QoQ %]
+			VAR _isWait = SELECTEDVALUE('Cockpit Metric'[Cockpit Metric Order], 0) = 4
+			VAR _favourable = IF(_isWait, -_change, _change)
+			RETURN
+			    IF(NOT ISBLANK(_change), IF(_favourable >= 0, 1, -1))
+		formatString: 0
+		isHidden
+		lineageTag: 11a3ec86-4b90-430f-94c1-c2bc52da61ba
+
+	column 'Cockpit Metric Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2436f75b-3d73-4efa-b141-6489e2015a0a
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+	column 'Cockpit Metric Fields'
+		dataType: string
+		isHidden
+		lineageTag: 3bd51840-3e15-4879-a6a4-913f6e1c0150
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Cockpit Metric Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+	column 'Cockpit Metric'
+		dataType: string
+		lineageTag: 630f3212-a523-4621-b181-d392a9670c48
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Cockpit Metric Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Cockpit Metric Fields'
+
+	partition 'Cockpit Metric' = calculated
+		mode: import
+		source =
+				{
+				    ("Cases", NAMEOF('fact_abrechnungsfall'[Cases]), 0),
+				    ("Honorar Brutto", NAMEOF('fact_honorar_quartal'[Honorar Brutto (by Kreis)]), 1),
+				    ("Points per Case", NAMEOF('fact_abrechnungsfall'[Points per Case]), 2),
+				    ("TSS Requests", NAMEOF('fact_tss_anfrage'[TSS Requests (by Quarter)]), 3),
+				    ("Avg Wait Days (TSS)", NAMEOF('fact_tss_anfrage'[Avg Wait Days (by Quarter)]), 4)
+				}
+

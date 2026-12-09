@@ -39,6 +39,11 @@ table fact_honorar_quartal
 		formatString: #,0 "€"
 		lineageTag: eed9363d-a2ad-4912-99a5-cdaad0aeebaf
 
+	/// Gross Honorar of the practices located in the Kreise selected in dim_region (matched by Kreis name, as fact_honorar_quartal has no region key). Practices without a Kreis are excluded.
+	measure 'Honorar Brutto (by Kreis)' = CALCULATE([Honorar Brutto], TREATAS(VALUES('dim_region'[kreis]), 'dim_praxis'[kreis]))
+		formatString: #,0 "€"
+		lineageTag: 6bd98994-976f-45b8-af42-a884a286a096
+
 	column quartal_key
 		dataType: int64
 		isHidden

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "trend_table",
+  "position": {
+    "x": 648,
+    "y": 252,
+    "height": 460,
+    "width": 616,
+    "z": 7000,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_quartal"
+                    }
+                  },
+                  "Property": "quartal_label"
+                }
+              },
+              "queryRef": "dim_quartal.quartal_label",
+              "nativeQueryRef": "quartal_label",
+              "active": true,
+              "displayName": "Quarter"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cockpit Metric"
+                    }
+                  },
+                  "Property": "Cockpit Value"
+                }
+              },
+              "queryRef": "Cockpit Metric.Cockpit Value",
+              "nativeQueryRef": "Cockpit Value",
+              "displayName": "Kreise in view"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cockpit Metric"
+                    }
+                  },
+                  "Property": "Cockpit Kreis Average"
+                }
+              },
+              "queryRef": "Cockpit Metric.Cockpit Kreis Average",
+              "nativeQueryRef": "Cockpit Kreis Average",
+              "displayName": "Average Kreis"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cockpit Metric"
+                    }
+                  },
+                  "Property": "Cockpit QoQ %"
+                }
+              },
+              "queryRef": "Cockpit Metric.Cockpit QoQ %",
+              "nativeQueryRef": "Cockpit QoQ %",
+              "displayName": "Change vs. prior quarter"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Trend by quarter (table)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Change compares each quarter with the one before'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "isHidden": true
+}

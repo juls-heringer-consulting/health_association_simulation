@@ -37,6 +37,16 @@ table fact_tss_anfrage
 		displayFolder: Formatting
 		lineageTag: 3f13c4a3-d3fa-595f-b02d-1c75af7090d4
 
+	/// TSS requests by date of receipt, restricted to the quarters selected in dim_quartal (fact_tss_anfrage is related to dim_datum, not dim_quartal).
+	measure 'TSS Requests (by Quarter)' = CALCULATE([TSS Requests], TREATAS(VALUES('dim_quartal'[quartal_key]), 'dim_datum'[quartal_key]))
+		formatString: #,0
+		lineageTag: 17439d9b-396c-4c85-a5f8-b2000e522d85
+
+	/// Average waiting days of TSS requests received in the quarters selected in dim_quartal.
+	measure 'Avg Wait Days (by Quarter)' = CALCULATE([Avg Wait Days], TREATAS(VALUES('dim_quartal'[quartal_key]), 'dim_datum'[quartal_key]))
+		formatString: 0.0
+		lineageTag: 6b314c4b-2527-4e5c-92f2-5559ff84ad17
+
 	column anfrage_id
 		dataType: int64
 		isHidden
