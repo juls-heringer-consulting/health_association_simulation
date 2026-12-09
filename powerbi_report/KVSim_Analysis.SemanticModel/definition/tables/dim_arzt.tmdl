@@ -85,26 +85,6 @@ table dim_arzt
 		summarizeBy: none
 		sourceColumn: is_current
 
-	column valid_from
-		dataType: dateTime
-		isHidden
-		formatString: dd.MM.yyyy
-		lineageTag: f5a7eb60-ed4d-46e8-ad85-b545e311ee51
-		summarizeBy: none
-		sourceColumn: valid_from
-
-		annotation UnderlyingDateTimeDataType = Date
-
-	column valid_to
-		dataType: dateTime
-		isHidden
-		formatString: dd.MM.yyyy
-		lineageTag: cd56adda-e1e7-4b70-83af-8a2fb1553ba8
-		summarizeBy: none
-		sourceColumn: valid_to
-
-		annotation UnderlyingDateTimeDataType = Date
-
 	column Gender = SWITCH(dim_arzt[geschlecht], "w", "female", "m", "male", "unknown")
 		dataType: string
 		lineageTag: d8d4e078-a98a-5dd0-b53e-a60b77a586fa
@@ -131,6 +111,26 @@ table dim_arzt
 		lineageTag: d7b6ca67-cbb8-579a-b809-9d0581381a26
 		summarizeBy: none
 		sortByColumn: 'Age Band Sort'
+
+	column valid_from
+		dataType: dateTime
+		isHidden
+		formatString: dd.MM.yyyy
+		lineageTag: f5a7eb60-ed4d-46e8-ad85-b545e311ee51
+		summarizeBy: none
+		sourceColumn: valid_from
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column valid_to
+		dataType: dateTime
+		isHidden
+		formatString: dd.MM.yyyy
+		lineageTag: cd56adda-e1e7-4b70-83af-8a2fb1553ba8
+		summarizeBy: none
+		sourceColumn: valid_to
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	partition dim_arzt = m
 		mode: import

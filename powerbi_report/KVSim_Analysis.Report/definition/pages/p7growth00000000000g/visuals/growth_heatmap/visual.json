@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "growth_heatmap",
   "position": {
     "x": 788,
@@ -57,7 +57,8 @@
                 }
               },
               "queryRef": "dim_arzt.Doctor Growth YoY",
-              "nativeQueryRef": "Doctor Growth YoY"
+              "nativeQueryRef": "Doctor Growth YoY",
+              "active": false
             },
             {
               "field": {
@@ -71,7 +72,8 @@
                 }
               },
               "queryRef": "dim_arzt.Active Doctors (Year End)",
-              "nativeQueryRef": "Active Doctors (Year End)"
+              "nativeQueryRef": "Active Doctors (Year End)",
+              "active": false
             }
           ]
         }
@@ -153,7 +155,48 @@
             "version": {
               "expr": {
                 "Literal": {
-                  "Value": "'2.0.0.0'"
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "575D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "460D"
+                }
+              }
+            },
+            "supportFieldConfiguration": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"fachgruppe\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Year\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Doctor Growth YoY\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":true,\"formatted\":true,\"names\":false},\"Active Doctors (Year End)\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":true,\"formatted\":true,\"names\":false}}'"
+                }
+              }
+            },
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "consolidateFieldParameters": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
