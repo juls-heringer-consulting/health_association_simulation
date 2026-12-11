@@ -184,3 +184,21 @@ main { max-width: 1320px; margin: 0 auto; padding: 20px 16px 8px; }
 .vega-stage { background: #fcfcfb; border-radius: 8px; color-scheme: light; }
 .vega-stage > p { margin: 0; padding: 16px; }
 .hover-state { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+/* ---------- start page "At a glance": findings and detail links ---------- */
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.finding {
+  display: flex; flex-direction: column; gap: 4px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; box-shadow: var(--shadow);
+}
+.finding-area { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
+.finding-value { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.finding p { flex: 1; margin: 0; font-size: 13px; color: var(--ink-2); }
+.finding a, .more { font-size: 12px; font-weight: 500; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.finding a { margin-top: 6px; }
+.finding a:hover, .more:hover { text-decoration: underline; }
+.card-tools { display: flex; flex: none; gap: 10px; align-items: center; }
+@media (forced-colors: active) {
+  .finding { border: 1px solid CanvasText; }
+}

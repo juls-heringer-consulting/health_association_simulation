@@ -2,9 +2,10 @@
 
 Live: **https://juls-heringer-consulting.github.io/health_association_simulation/**
 
-A small static website with the same eight pages as the Power BI report in
-[`../powerbi_report`](../powerbi_report/README.md), in the same order:
+A small static website. It opens on a start page, **At a glance** (`#summary`), followed by the same
+eight pages as the Power BI report in [`../powerbi_report`](../powerbi_report/README.md), in the same order:
 
+0. At a glance (start page, not in the Power BI report)
 1. Overview
 2. Doctors
 3. Billing & Honorar
@@ -15,6 +16,24 @@ A small static website with the same eight pages as the Power BI report in
 8. Vega Showcase
 
 It runs in any browser without Power BI or SQL Server. All data is synthetic.
+
+## Start page: At a glance
+
+The most important figures of every area on one page, for readers who open only one page:
+
+- **Size:** doctors, practices, billing cases, Honorar brutto, TSS requests and out-of-hours shifts.
+- **Five key findings,** one per area, each with a link to its page:
+  - Share of doctors aged 60 or older.
+  - Share of billing cases in primary care.
+  - EGV share of the Honorar.
+  - Share of appointments within the 4-week target.
+  - Planning cells closed to new doctors, with the lowest supply level.
+- **Seven charts** taken from the detail pages, each with a *Details* link:
+  - Cases by specialty, doctors by age, Honorar waterfall and cases by Kreis.
+  - TSS funnel, waiting times and the six planning cells with the lowest supply level.
+
+All figures are computed in the browser from the same `data.js` as the detail pages, so a data refresh
+also updates this page. The page has no slicers. An unknown or missing `#page` in the URL opens it.
 
 ## Files
 

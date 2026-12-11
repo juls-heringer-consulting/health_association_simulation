@@ -22,7 +22,7 @@
 
   /* ---------------- state, theme, tooltip ---------------- */
   const PAGES = [];
-  const state = { page: 'overview', kreis: 'all', quarter: 'all', specialty: 'all', stichtag: null, exQuarter: 'all', exKreis: 'all', exFach: 'all' };
+  const state = { page: 'summary', kreis: 'all', quarter: 'all', specialty: 'all', stichtag: null, exQuarter: 'all', exKreis: 'all', exFach: 'all' };
   const live = [];
   let P;
   const root = document.documentElement;
@@ -70,11 +70,13 @@
   function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   const swatches = (items) => items.map((i) => `<span class="key"><i style="background:${i.color}"></i>${esc(i.name)}</span>`).join('');
 
-  /** a chart card. o: title, sub, span, rows, height(w)|number, legend(P)->[{name,color}] | legendHtml(P), render(w,h,P), table()->{head,rows}, onPick, foot */
+  /** a chart card. o: title, sub, span, rows, height(w)|number, legend(P)->[{name,color}] | legendHtml(P), render(w,h,P), table()->{head,rows}, onPick, foot,
+      more: page id of a detail page (adds a "Details" link) */
   function card(grid, o) {
     const sec = h('section', `card span-${o.span || 6}${o.rows ? ' rows-' + o.rows : ''}`);
+    const moreLink = o.more ? `<a class="more" href="#${esc(o.more)}">Details →</a>` : '';
     sec.innerHTML = `<header class="card-head"><div><h3>${esc(o.title)}</h3>${o.sub ? `<p class="sub">${esc(o.sub)}</p>` : ''}</div>` +
-      (o.table ? '<button type="button" class="tbl-toggle" aria-pressed="false">Table</button>' : '') + '</header>' +
+      `<div class="card-tools">${moreLink}${o.table ? '<button type="button" class="tbl-toggle" aria-pressed="false">Table</button>' : ''}</div></header>` +
       '<div class="legend"></div><div class="plot"></div><div class="table-view" hidden></div>' +
       (o.foot ? `<p class="foot">${esc(o.foot)}</p>` : '');
     grid.appendChild(sec);
@@ -136,6 +138,124 @@
   const lede = (parent, html) => parent.appendChild(h('p', 'lede', html));
   const grid = (parent) => parent.appendChild(h('div', 'grid'));
   const b = (s) => `<b>${esc(s)}</b>`;
+
+  /* ======================================================================
+     START PAGE - At a glance: the most important figures of every area on one page.
+     Not a page of the Power BI report; every figure is computed from the same data as the detail pages.
+     ====================================================================== */
+  function findings(parent, items) {
+    const row = h('div', 'findings');
+    row.innerHTML = items.map((f) => `<article class="finding"><div class="finding-area">${esc(f.area)}</div>` +
+      `<div class="finding-value">${esc(f.value)}</div><p>${f.html}</p><a href="#${esc(f.page)}">${esc(f.link)} →</a></article>`).join('');
+    parent.appendChild(row);
+  }
+
+  PAGES.push({
+    id: 'summary', label: 'At a glance', question: 'The most important figures of every area on one page',
+    build(main) {
+      const O = D.overview, DR = D.doctors, B = D.billing, T = D.tss, PL = D.planning;
+      // doctors
+      const nDoc = DR.rows.length, old = DR.rows.filter((r) => r[3] >= 60).length, veryOld = DR.rows.filter((r) => r[3] >= 65).length;
+      // billing & Honorar (all quarters)
+      const cases = sum(O.casesByQuarter.map((r) => r[1]));
+      const primary = sum(O.casesBySpecialty.filter((r) => r[1] === LEVELS[0]).map((r) => r[2]));
+      const top = O.casesBySpecialty[0];
+      const hcol = (i) => sum(B.honorar.map((r) => r[i]));
+      const brutto = hcol(1), admin = hcol(2), adv = hcol(3), payout = hcol(4), egv = hcol(6);
+      // appointment service (TSS)
+      const nReq = T.rows.length, arr = T.rows.filter((r) => r[4]), att = T.rows.filter((r) => r[7]).length;
+      const within = T.rows.filter((r) => r[6]).length, waits = arr.filter((r) => r[5] != null).map((r) => r[5]);
+      // needs-based planning at the latest reference date
+      const dates = [...new Set(PL.supply.map((r) => r[0]))].sort(), last = dates[dates.length - 1];
+      const dateLabel = (d) => d.split('-').reverse().join('.');
+      const cur = PL.supply.filter((r) => r[0] === last), cnt = (s) => cur.filter((r) => r[8] === s).length;
+      const lowest = [...cur].sort((a, c) => a[7] - c[7]);
+      const area = (s) => s.replace(/^(Landkreis|Regionalverband|Kreis) /, '');
+
+      pageHead(main, this, []);
+      lede(main, `KV Saarland in ${b(String(D.meta.dataYear))}: ${b(F.int(nDoc))} doctors and psychotherapists in ${b(F.int(O.practices))} practices billed ` +
+        `${b(F.int(cases))} cases (sample) for ${b(F.eur(brutto))} gross Honorar. The appointment service handled ${b(F.int(nReq))} requests. ` +
+        `Each card below links to the page with the details.`);
+      kpis(main, [
+        { label: 'Doctors', value: F.int(nDoc), sub: 'doctors and psychotherapists' },
+        { label: 'Practices', value: F.int(O.practices), sub: 'BSNR' },
+        { label: 'Billing cases', value: F.int(cases), sub: `${B.quarters.length} quarters ${D.meta.dataYear} · sample` },
+        { label: 'Honorar brutto', value: F.eur(brutto), sub: 'sample, all quarters' },
+        { label: 'TSS requests', value: F.int(nReq), sub: 'appointment service' },
+        { label: 'Out-of-hours shifts', value: F.int(sum(PL.shifts.map((r) => r[3]))), sub: String(PL.shiftYear) },
+      ]);
+      findings(main, [
+        { area: 'Doctors', value: F.pct(old / nDoc, 0), page: 'doctors', link: 'Doctors',
+          html: `of doctors are ${b('60 or older')} (${F.int(old)} people, age in ${DR.ageReferenceYear}). ${F.int(veryOld)} are already 65 or older.` },
+        { area: 'Care', value: F.pct(primary / cases, 0), page: 'overview', link: 'Overview',
+          html: `of billing cases are in ${b('primary care')}. ${esc(top[0])} alone accounts for ${F.pct(top[2] / cases, 0)}.` },
+        { area: 'Honorar', value: F.pct(egv / brutto, 0), page: 'billing', link: 'Billing & Honorar',
+          html: `of the gross Honorar is ${b('extra-budgetary (EGV)')}. Only ${F.pct(payout / brutto, 0)} is left as the final payment after advances and costs.` },
+        { area: 'Appointments', value: F.pct(within / Math.max(arr.length, 1), 0), page: 'tss', link: 'Appointments (TSS)',
+          html: `of arranged appointments are ${b('within 4 weeks')}. ${F.pct(arr.length / nReq, 0)} of requests lead to an appointment, after ${F.dec1(sum(waits) / Math.max(waits.length, 1))} days on average.` },
+        { area: 'Planning', value: `${cnt('GESPERRT')} of ${cur.length}`, page: 'planning', link: 'Planning & Out-of-hours',
+          html: `planning cells are ${b('closed')} to new doctors on ${dateLabel(last)}, ${cnt('UNTERVERSORGT')} under-supplied. ` +
+            `Lowest: ${esc(lowest[0][1])} in ${esc(area(lowest[0][3]))} at ${F.int(lowest[0][7])} %.` },
+      ]);
+
+      const g = grid(main);
+      const spec = O.casesBySpecialty;
+      card(g, {
+        title: 'Billing cases by specialty', sub: `${F.int(cases)} cases · colour = level of care`, span: 7, more: 'overview',
+        height: () => spec.length * 28 + 24,
+        legend: (P) => LEVELS.map((l) => ({ name: LEVEL_EN[l], color: levelColor(P, l) })),
+        render: (w, ht, P) => KV.bars({ horizontal: true, labelShare: 0.42, aria: 'Bar chart of billing cases by specialty', cats: spec.map((r) => r[0]),
+          colorAt: (si, ci) => levelColor(P, spec[ci][1]), series: [{ name: 'Cases', values: spec.map((r) => r[2]) }],
+          tipExtra: (ci) => [LEVEL_EN[spec[ci][1]], F.pct(spec[ci][2] / cases) + ' of all cases'] }, w, ht, P),
+        table: () => ({ head: ['Specialty', 'Level of care', 'Cases', 'Share'], rows: spec.map((r) => [r[0], LEVEL_EN[r[1]], F.int(r[2]), F.pct(r[2] / cases)]) }),
+      });
+      const ages = AGE_BANDS.map(([, lo, hi]) => DR.rows.filter((r) => r[3] >= lo && r[3] <= hi).length);
+      card(g, {
+        title: 'Doctors by age', sub: `Age in ${DR.ageReferenceYear} · ${F.int(nDoc)} doctors`, span: 5, more: 'doctors',
+        height: () => spec.length * 28 + 24,
+        render: (w, ht, P) => KV.bars({ aria: 'Bar chart of doctors by age band', cats: AGE_BANDS.map((a) => a[0]), series: [{ name: 'Doctors', color: P.blue, values: ages }],
+          tipExtra: (i) => [F.pct(ages[i] / nDoc) + ' of doctors'] }, w, ht, P),
+        table: () => ({ head: ['Age band', 'Doctors', 'Share'], rows: AGE_BANDS.map((a, i) => [a[0], F.int(ages[i]), F.pct(ages[i] / nDoc)]) }),
+      });
+      card(g, {
+        title: 'From Honorar brutto to final payment', sub: 'All quarters · red = deductions, grey = paid out at the end', span: 7, height: 280, more: 'billing',
+        render: (w, ht, P) => KV.waterfall({ shareOf: brutto, colors: { start: P.blue, neg: P.red, pos: P.blue, total: P.gray }, steps: [
+          { name: 'Honorar brutto', value: brutto, kind: 'start' },
+          { name: 'Administrative costs', value: -admin, kind: 'delta' },
+          { name: 'Advance payments made', value: -adv, kind: 'delta' },
+          { name: 'Final payment', value: payout, kind: 'total' }] }, w, ht, P),
+        table: () => ({ head: ['Step', 'Amount', 'Share of brutto'], rows: [['Honorar brutto', F.eur(brutto), '100 %'], ['− Administrative costs', F.eur(admin), F.pct(admin / brutto)], ['− Advance payments made', F.eur(adv), F.pct(adv / brutto)], ['= Final payment', F.eur(payout), F.pct(payout / brutto)]] }),
+      });
+      card(g, {
+        title: 'Billing cases by Kreis', sub: 'Region of the practice', span: 5, height: 280, more: 'explorer',
+        render: (w, ht, P) => KV.bars({ horizontal: true, labelShare: 0.45, aria: 'Bar chart of billing cases by Kreis', cats: O.casesByKreis.map((r) => r[0]),
+          series: [{ name: 'Cases', color: P.blue, values: O.casesByKreis.map((r) => r[1]) }], tipExtra: (ci) => [F.pct(O.casesByKreis[ci][1] / cases) + ' of all cases'] }, w, ht, P),
+        table: () => ({ head: ['Kreis', 'Cases', 'Share'], rows: O.casesByKreis.map((r) => [r[0], F.int(r[1]), F.pct(r[1] / cases)]) }),
+      });
+      card(g, {
+        title: 'From request to attended appointment', sub: 'Appointment service (TSS) · ▼ = conversion from the previous step', span: 4, height: 260, more: 'tss',
+        render: (w, ht, P) => KV.funnel({ stepLabels: ['', 'arranged', 'attended'], stages: [{ name: 'Requests', value: nReq, color: P.blue }, { name: 'Arranged', value: arr.length, color: P.blue }, { name: 'Attended', value: att, color: P.blue }] }, w, ht, P),
+        table: () => ({ head: ['Stage', 'Requests', 'Share'], rows: [['Requests', F.int(nReq), '100 %'], ['Arranged', F.int(arr.length), F.pct(arr.length / nReq)], ['Attended', F.int(att), F.pct(att / nReq)]] }),
+      });
+      const hist = WAIT.map(([, lo, hi]) => arr.filter((r) => r[5] >= lo && r[5] <= hi).length);
+      card(g, {
+        title: 'Waiting time until the appointment', sub: 'Arranged appointments · red = beyond 4 weeks', span: 4, height: 260, more: 'tss',
+        render: (w, ht, P) => KV.bars({ aria: 'Histogram of waiting days', cats: WAIT.map((x) => x[0]), rule: { after: 3, label: '4 weeks' }, colorAt: (s, ci) => (ci >= 4 ? P.red : P.blue),
+          series: [{ name: 'Appointments', values: hist }], tipExtra: (i) => [F.pct(hist[i] / Math.max(arr.length, 1)) + ' of arranged'] }, w, ht, P),
+        table: () => ({ head: ['Waiting time (days)', 'Appointments', 'Share'], rows: WAIT.map((x, i) => [x[0], F.int(hist[i]), F.pct(hist[i] / Math.max(arr.length, 1))]) }),
+      });
+      const low = lowest.slice(0, 6);
+      card(g, {
+        title: 'Lowest supply levels', sub: `6 of ${cur.length} planning cells on ${dateLabel(last)} · actual ÷ target doctors · red = below 100 %`, span: 4, height: 260, more: 'planning',
+        render: (w, ht, P) => KV.bars({ horizontal: true, labelShare: 0.5, aria: 'Bar chart of the planning cells with the lowest supply level', fmt: (v) => F.dec1(v) + ' %',
+          cats: low.map((r) => `${r[1]} · ${area(r[3])}`), colorAt: (s, ci) => (low[ci][7] < 100 ? P.red : P.blue),
+          series: [{ name: 'Supply level', values: low.map((r) => r[7]) }],
+          tipTitle: (ci) => `${low[ci][1]} · ${low[ci][3]}`,
+          tipExtra: (ci) => [`Status: ${STATUS_EN[low[ci][8]] || low[ci][8]}`, `Target doctors: ${F.dec1(low[ci][5])}`, `Actual doctors: ${F.dec1(low[ci][6])}`] }, w, ht, P),
+        table: () => ({ head: ['Physician group', 'Planning area', 'Supply level', 'Status'], rows: low.map((r) => [r[1], r[3], F.dec1(r[7]) + ' %', STATUS_EN[r[8]] || r[8]]) }),
+      });
+    },
+  });
 
   /* ======================================================================
      PAGE 1 - Overview
@@ -646,7 +766,7 @@
     pg.build(main);
     live.forEach((c) => c.draw(true));
   }
-  function fromHash() { const id = location.hash.slice(1); state.page = PAGES.some((p) => p.id === id) ? id : 'overview'; render(); }
+  function fromHash() { const id = location.hash.slice(1); state.page = PAGES.some((p) => p.id === id) ? id : PAGES[0].id; render(); }
   window.addEventListener('hashchange', () => { fromHash(); window.scrollTo(0, 0); });
 
   document.getElementById('meta').textContent = `Exported ${D.meta.exported} from database ${D.meta.database} · data year ${D.meta.dataYear}`;

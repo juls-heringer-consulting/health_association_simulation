@@ -1,8 +1,11 @@
 # KV Simulation - a training data warehouse for a Kassenärztliche Vereinigung
 
 > ### ▶ [Open the live dashboard](https://juls-heringer-consulting.github.io/health_association_simulation/)
-> **https://juls-heringer-consulting.github.io/health_association_simulation/**. The eight pages of
-> the Power BI report in the browser, no installation needed. They include
+> **https://juls-heringer-consulting.github.io/health_association_simulation/**. It opens on
+> **[At a glance](https://juls-heringer-consulting.github.io/health_association_simulation/#summary)**, which shows the
+> most important figures of every area on one page: size, five key findings (doctors 60+, primary care share,
+> EGV share, 4-week appointment target, closed planning cells) and seven charts, each linked to its detail page.
+> After it come the eight pages of the Power BI report in the browser, no installation needed. They include
 > [Fachgruppe Explorer](https://juls-heringer-consulting.github.io/health_association_simulation/#explorer),
 > [Fachgruppe Growth](https://juls-heringer-consulting.github.io/health_association_simulation/#growth) and the
 > [Vega Showcase](https://juls-heringer-consulting.github.io/health_association_simulation/#showcase),
@@ -44,6 +47,8 @@ flowchart LR
 - **[Live dashboard (GitHub Pages)](https://juls-heringer-consulting.github.io/health_association_simulation/)**:
   the same eight pages as the Power BI report, interactive in the browser, with no installation.
   Source and data refresh are described in [dashboard_site/README.md](dashboard_site/README.md).
+  - **[At a glance](https://juls-heringer-consulting.github.io/health_association_simulation/#summary)** is the start page:
+    the most important figures of every area on one page, with links to the detail pages.
   - **Fachgruppe Growth** and **[Vega Showcase](https://juls-heringer-consulting.github.io/health_association_simulation/#showcase)**
     run the report's Deneb specs unchanged, with Vega 6.4 and Vega-Lite 6.4.
   - The showcase's SVG/Canvas switch compares the two renderers outside Power BI.
