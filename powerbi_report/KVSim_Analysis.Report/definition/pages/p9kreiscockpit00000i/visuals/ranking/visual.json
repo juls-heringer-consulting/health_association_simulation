@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ranking",
   "position": {
     "x": 16,
     "y": 432,
+    "z": 6000,
     "height": 280,
     "width": 616,
-    "z": 4000,
-    "tabOrder": 4
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -46,63 +46,8 @@
                 }
               },
               "queryRef": "fact_abrechnungsfall.Cases",
-              "nativeQueryRef": "Cases"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_honorar_quartal"
-                    }
-                  },
-                  "Property": "Honorar Brutto (by Kreis)"
-                }
-              },
-              "queryRef": "fact_honorar_quartal.Honorar Brutto (by Kreis)",
-              "nativeQueryRef": "Honorar Brutto (by Kreis)"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_abrechnungsfall"
-                    }
-                  },
-                  "Property": "Points per Case"
-                }
-              },
-              "queryRef": "fact_abrechnungsfall.Points per Case",
-              "nativeQueryRef": "Points per Case"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_tss_anfrage"
-                    }
-                  },
-                  "Property": "TSS Requests (by Quarter)"
-                }
-              },
-              "queryRef": "fact_tss_anfrage.TSS Requests (by Quarter)",
-              "nativeQueryRef": "TSS Requests (by Quarter)"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_tss_anfrage"
-                    }
-                  },
-                  "Property": "Avg Wait Days (by Quarter)"
-                }
-              },
-              "queryRef": "fact_tss_anfrage.Avg Wait Days (by Quarter)",
-              "nativeQueryRef": "Avg Wait Days (by Quarter)"
+              "nativeQueryRef": "Cases",
+              "displayName": "Cases"
             }
           ],
           "fieldParameters": [
@@ -118,10 +63,28 @@
                 }
               },
               "index": 0,
-              "length": 5
+              "length": 1
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_abrechnungsfall"
+                  }
+                },
+                "Property": "Cases"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
       }
     },
     "objects": {

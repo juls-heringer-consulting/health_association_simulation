@@ -1,37 +1,18 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "kassenart_heatmap",
   "position": {
     "x": 840,
     "y": 180,
-    "z": 0,
+    "z": 3000,
     "height": 260,
     "width": 424,
-    "tabOrder": 8
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Rows": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dim_krankenkasse"
-                    }
-                  },
-                  "Property": "kassenart"
-                }
-              },
-              "queryRef": "dim_krankenkasse.kassenart",
-              "nativeQueryRef": "kassenart",
-              "active": true
-            }
-          ]
-        },
         "Columns": {
           "projections": [
             {
@@ -47,6 +28,25 @@
               },
               "queryRef": "dim_quartal.quartal_label",
               "nativeQueryRef": "quartal_label",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_krankenkasse"
+                    }
+                  },
+                  "Property": "kassenart"
+                }
+              },
+              "queryRef": "dim_krankenkasse.kassenart",
+              "nativeQueryRef": "kassenart",
               "active": true
             }
           ]

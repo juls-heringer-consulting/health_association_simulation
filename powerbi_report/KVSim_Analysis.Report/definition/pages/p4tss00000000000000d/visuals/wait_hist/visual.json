@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "wait_hist",
   "position": {
     "x": 16,
     "y": 452,
-    "z": 0,
+    "z": 10000,
     "height": 260,
     "width": 400,
-    "tabOrder": 8
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "columnChart",

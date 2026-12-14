@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "supply_legend",
   "position": {
     "x": 16,
     "y": 674,
-    "z": 0,
+    "z": 10000,
     "height": 40,
     "width": 812,
-    "tabOrder": 8
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "textbox",

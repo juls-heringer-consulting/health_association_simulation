@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "trend_line",
   "position": {
     "x": 648,
     "y": 204,
+    "z": 9000,
     "height": 508,
     "width": 616,
-    "z": 6000,
-    "tabOrder": 6
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "lineChart",

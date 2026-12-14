@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "cases_quarter",
   "position": {
     "x": 808,
     "y": 180,
-    "z": 0,
+    "z": 1000,
     "height": 532,
     "width": 456,
-    "tabOrder": 7
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "columnChart",
@@ -128,5 +128,37 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "1eb1e789a035ac54a8b4",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_quartal"
+              }
+            },
+            "Property": "quartal_label"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "d6c578749eeee4165aae",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_abrechnungsfall"
+              }
+            },
+            "Property": "Cases"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

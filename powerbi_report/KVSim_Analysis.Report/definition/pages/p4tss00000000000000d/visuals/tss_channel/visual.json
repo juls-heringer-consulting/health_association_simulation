@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "tss_channel",
   "position": {
     "x": 864,
     "y": 452,
-    "z": 0,
+    "z": 6000,
     "height": 260,
     "width": 400,
-    "tabOrder": 10
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "donutChart",

@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "slicer_metric",
   "position": {
     "x": 592,
     "y": 8,
+    "z": 1000,
     "height": 64,
     "width": 672,
-    "z": 1000,
-    "tabOrder": 1
+    "tabOrder": 1000
   },
   "visual": {
     "visualType": "slicer",
@@ -80,7 +80,7 @@
                                   "Source": "c"
                                 }
                               },
-                              "Property": "Cockpit Metric"
+                              "Property": "Cockpit Metric Fields"
                             }
                           }
                         ],
@@ -88,10 +88,60 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'Cases'"
+                                "Value": "'''fact_abrechnungsfall''[Cases]'"
                               }
                             }
                           ]
+                        ]
+                      }
+                    },
+                    "Annotations": {
+                      "filterExpressionMetadata": {
+                        "expressions": [
+                          {
+                            "Column": {
+                              "Expression": {
+                                "SourceRef": {
+                                  "Entity": "Cockpit Metric"
+                                }
+                              },
+                              "Property": "Cockpit Metric"
+                            }
+                          }
+                        ],
+                        "decomposedIdentities": {
+                          "values": [
+                            [
+                              {
+                                "0": [
+                                  {
+                                    "Literal": {
+                                      "Value": "'''fact_abrechnungsfall''[Cases]'"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          ],
+                          "columns": [
+                            {
+                              "value": {
+                                "Column": {
+                                  "Expression": {
+                                    "SourceRef": {
+                                      "Entity": "Cockpit Metric"
+                                    }
+                                  },
+                                  "Property": "Cockpit Metric Fields"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "valueMap": [
+                          {
+                            "0": "Cases"
+                          }
                         ]
                       }
                     }

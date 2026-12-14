@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "trend_table",
   "position": {
     "x": 648,
     "y": 252,
+    "z": 10000,
     "height": 460,
     "width": 616,
-    "z": 7000,
-    "tabOrder": 7
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "pivotTable",

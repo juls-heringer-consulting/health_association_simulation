@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "cases_fachgruppe",
   "position": {
     "x": 16,
@@ -7,7 +7,7 @@
     "z": 0,
     "height": 532,
     "width": 780,
-    "tabOrder": 6
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "barChart",
@@ -29,24 +29,6 @@
               "queryRef": "dim_fachgruppe.fachgruppe",
               "nativeQueryRef": "fachgruppe",
               "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_abrechnungsfall"
-                    }
-                  },
-                  "Property": "Cases"
-                }
-              },
-              "queryRef": "fact_abrechnungsfall.Cases",
-              "nativeQueryRef": "Cases"
             }
           ]
         },
@@ -79,6 +61,24 @@
               },
               "queryRef": "fact_abrechnungsfall.Points per Case",
               "nativeQueryRef": "Points per Case"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_abrechnungsfall"
+                    }
+                  },
+                  "Property": "Cases"
+                }
+              },
+              "queryRef": "fact_abrechnungsfall.Cases",
+              "nativeQueryRef": "Cases"
             }
           ]
         }

@@ -1,0 +1,120 @@
+/// Continuing medical education (CME, Fortbildung) points under § 95d SGB V. One row = one doctor and one calendar year. Doctors are mapped to their current version in dim_arzt. cme_status classifies each doctor for the five-year period that starts with the first year in the data (2021-2025): 'Obligation met' = at least 250 points in the period, 'Obligation missed' = fewer than 250 points, 'Period running' = first CME year after the period start, so the doctor's own five-year period has not ended yet (proxy for a later admission).
+table fact_fortbildung
+	lineageTag: 21a76bff-86e4-43d4-9f56-7a8efd292758
+
+	/// Continuing medical education (CME) points earned in the current filter context.
+	measure 'CME Points' = SUM('fact_fortbildung'[punkte])
+		formatString: #,0
+		lineageTag: 8e5c19c5-0724-4b79-ab97-d14f213d6a6c
+
+	/// Doctors with CME records in the current filter context.
+	measure 'CME Doctors' = DISTINCTCOUNT('fact_fortbildung'[arzt_key])
+		formatString: #,0
+		lineageTag: 1c7e1025-a91c-4485-bd52-47ffa3b61f88
+
+	/// Average CME points per doctor with CME records. By year, compare with 50 points, the yearly pace for 250 points in five years.
+	measure 'CME Points per Doctor' = DIVIDE([CME Points], [CME Doctors])
+		formatString: #,0.0
+		lineageTag: b2029953-46c8-4ed0-b16f-a911952e61cc
+
+	/// Doctors whose five-year period 2021-2025 is complete and who earned at least 250 CME points in it (§ 95d SGB V).
+	measure 'CME Obligation Met' = CALCULATE([CME Doctors], KEEPFILTERS('fact_fortbildung'[cme_status_sort] = 1))
+		formatString: #,0
+		lineageTag: 79dc1889-0805-4ce8-adad-d7b902379862
+
+	/// Doctors whose five-year period 2021-2025 is complete and who earned fewer than 250 CME points in it. They face an Honorar reduction under § 95d SGB V.
+	measure 'CME Obligation Missed' = CALCULATE([CME Doctors], KEEPFILTERS('fact_fortbildung'[cme_status_sort] = 2))
+		formatString: #,0
+		lineageTag: 26774709-67e0-413f-ad00-9a736288f1e0
+
+	/// Doctors whose first CME year is after 2021, so their own five-year period has not ended yet. Not assessed as met or missed.
+	measure 'CME Period Running' = CALCULATE([CME Doctors], KEEPFILTERS('fact_fortbildung'[cme_status_sort] = 3))
+		formatString: #,0
+		lineageTag: 85d915fd-cf7a-49ff-b277-99f6505e3cb3
+
+	/// Share of doctors with a complete five-year period who met the 250-point CME obligation. Doctors in a running period are excluded. 0% when only missed doctors are in context, blank when no period is complete.
+	measure 'CME Compliance Rate' =
+			VAR _met = [CME Obligation Met]
+			VAR _missed = [CME Obligation Missed]
+			RETURN
+			    DIVIDE(COALESCE(_met, 0), _met + _missed)
+		formatString: 0.0%
+		lineageTag: 7f5f42f2-c224-408a-b50e-b46ac3e0d4fa
+
+	/// CME points that doctors who missed the obligation lack to reach 250 points in 2021-2025, summed over those doctors.
+	measure 'CME Points Missing' =
+			CALCULATE(
+			    SUMX(
+			        VALUES('fact_fortbildung'[arzt_key]),
+			        250 - CALCULATE(MAX('fact_fortbildung'[punkte_zeitraum]))
+			    ),
+			    KEEPFILTERS('fact_fortbildung'[cme_status_sort] = 2)
+			)
+		formatString: #,0
+		lineageTag: 330db648-d49f-42af-857b-3356f4713662
+
+	column arzt_key
+		dataType: int64
+		isHidden
+		lineageTag: 57cb02ce-7d01-4cea-947b-42228a9cec7f
+		summarizeBy: none
+		sourceColumn: arzt_key
+
+	/// Calendar year in which the CME points were earned.
+	column jahr
+		dataType: int64
+		lineageTag: 6e959a1c-1eb0-42f3-bdd4-86b3ec3bb20f
+		summarizeBy: none
+		sourceColumn: jahr
+
+	/// CME points earned by the doctor in the year. Aggregate with the measure CME Points.
+	column punkte
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: fd49e9a6-4a44-4892-bb71-135082ed3923
+		summarizeBy: sum
+		sourceColumn: punkte
+
+	/// CME points of the doctor over the whole period in the data (2021-2025), repeated on each year row. Compare with the 250 points required by § 95d SGB V.
+	column punkte_zeitraum
+		dataType: int64
+		formatString: #,0
+		lineageTag: 44e9e904-6071-4dc9-ae45-ef41ca99aee6
+		summarizeBy: none
+		sourceColumn: punkte_zeitraum
+
+	column cme_status_sort
+		dataType: int64
+		isHidden
+		lineageTag: ed855d35-00e5-418b-b002-fc7731fbb6c8
+		summarizeBy: none
+		sourceColumn: cme_status_sort
+
+	/// Obligation met (>= 250 points 2021-2025), Obligation missed (< 250 points) or Period running (first CME year after 2021).
+	column cme_status
+		dataType: string
+		lineageTag: 2f123fae-d74d-4dbe-ad73-704843dc9e8f
+		summarizeBy: none
+		sourceColumn: cme_status
+		sortByColumn: cme_status_sort
+
+	partition fact_fortbildung = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, DatabaseName),
+				    Points = Source{[Schema = "core", Item = "fortbildungspunkte"]}[Data],
+				    Doctors = Source{[Schema = "mart", Item = "dim_arzt"]}[Data],
+				    CurrentDoctors = Table.SelectColumns(Table.SelectRows(Doctors, each [is_current] = true), {"arzt_id", "arzt_key"}),
+				    Joined = Table.Join(Table.SelectColumns(Points, {"arzt_id", "jahr", "punkte"}), "arzt_id", CurrentDoctors, "arzt_id", JoinKind.Inner),
+				    Selected = Table.TransformColumnTypes(Table.SelectColumns(Joined, {"arzt_key", "jahr", "punkte"}), {{"arzt_key", Int64.Type}, {"jahr", Int64.Type}, {"punkte", Int64.Type}}),
+				    PeriodStart = List.Min(Selected[jahr]),
+				    PerDoctor = Table.Group(Selected, {"arzt_key"}, {{"punkte_zeitraum", each List.Sum([punkte]), Int64.Type}, {"erstes_jahr", each List.Min([jahr]), Int64.Type}}),
+				    WithSort = Table.AddColumn(PerDoctor, "cme_status_sort", each if [erstes_jahr] > PeriodStart then 3 else if [punkte_zeitraum] >= 250 then 1 else 2, Int64.Type),
+				    WithStatus = Table.AddColumn(WithSort, "cme_status", each if [cme_status_sort] = 1 then "Obligation met" else if [cme_status_sort] = 2 then "Obligation missed" else "Period running", type text),
+				    Status = Table.RenameColumns(Table.SelectColumns(WithStatus, {"arzt_key", "punkte_zeitraum", "cme_status_sort", "cme_status"}), {{"arzt_key", "status_arzt_key"}}),
+				    Result = Table.RemoveColumns(Table.Join(Selected, "arzt_key", Status, "status_arzt_key", JoinKind.Inner), {"status_arzt_key"})
+				in
+				    Result
+

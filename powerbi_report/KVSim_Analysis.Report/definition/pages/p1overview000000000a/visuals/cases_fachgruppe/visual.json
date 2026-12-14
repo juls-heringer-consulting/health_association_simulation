@@ -1,37 +1,18 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "cases_fachgruppe",
   "position": {
     "x": 16,
     "y": 452,
-    "z": 0,
+    "z": 1000,
     "height": 260,
     "width": 812,
-    "tabOrder": 9
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "treemap",
     "query": {
       "queryState": {
-        "Group": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dim_fachgruppe"
-                    }
-                  },
-                  "Property": "versorgungsebene"
-                }
-              },
-              "queryRef": "dim_fachgruppe.versorgungsebene",
-              "nativeQueryRef": "versorgungsebene",
-              "active": true
-            }
-          ]
-        },
         "Details": {
           "projections": [
             {
@@ -47,6 +28,25 @@
               },
               "queryRef": "dim_fachgruppe.fachgruppe",
               "nativeQueryRef": "fachgruppe",
+              "active": true
+            }
+          ]
+        },
+        "Group": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_fachgruppe"
+                    }
+                  },
+                  "Property": "versorgungsebene"
+                }
+              },
+              "queryRef": "dim_fachgruppe.versorgungsebene",
+              "nativeQueryRef": "versorgungsebene",
               "active": true
             }
           ]

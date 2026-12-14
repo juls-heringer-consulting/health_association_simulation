@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "kpi_prior",
   "position": {
     "x": 436,
     "y": 80,
+    "z": 4000,
     "height": 112,
     "width": 408,
-    "z": 2000,
-    "tabOrder": 2
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "cardVisual",

@@ -70,3 +70,7 @@ relationship 5fba23ac-54a5-5adf-8c41-37e558ffedc4
 	fromColumn: dim_arzt.praxis_bsnr
 	toColumn: dim_praxis.bsnr
 
+relationship fact_fortbildung_arzt_key_dim_arzt_arzt_key
+	fromColumn: fact_fortbildung.arzt_key
+	toColumn: dim_arzt.arzt_key
+

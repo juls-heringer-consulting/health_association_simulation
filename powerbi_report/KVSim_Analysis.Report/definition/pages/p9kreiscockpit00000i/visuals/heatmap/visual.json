@@ -1,18 +1,37 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "heatmap",
   "position": {
     "x": 16,
     "y": 204,
+    "z": 5000,
     "height": 216,
     "width": 616,
-    "z": 3000,
-    "tabOrder": 3
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "pivotTable",
     "query": {
       "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_quartal"
+                    }
+                  },
+                  "Property": "quartal_label"
+                }
+              },
+              "queryRef": "dim_quartal.quartal_label",
+              "nativeQueryRef": "quartal_label",
+              "active": true
+            }
+          ]
+        },
         "Rows": {
           "projections": [
             {
@@ -30,25 +49,6 @@
               "nativeQueryRef": "kreis",
               "active": true,
               "displayName": "Kreis"
-            }
-          ]
-        },
-        "Columns": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dim_quartal"
-                    }
-                  },
-                  "Property": "quartal_label"
-                }
-              },
-              "queryRef": "dim_quartal.quartal_label",
-              "nativeQueryRef": "quartal_label",
-              "active": true
             }
           ]
         },

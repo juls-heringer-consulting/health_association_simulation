@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "shift_weekday",
   "position": {
     "x": 840,
     "y": 180,
-    "z": 0,
+    "z": 7000,
     "height": 260,
     "width": 424,
-    "tabOrder": 9
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "columnChart",
